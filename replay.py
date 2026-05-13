@@ -15,6 +15,7 @@ from config.config import Config
 from entities.candle import Candle
 from entities.enums.signal import Signal
 from entities.events import IndicatorEvent
+from entities.trade_tracker import TradeTracker
 from services.chart_service import ChartService
 from utils.report import trades_from_log, print_report
 
@@ -57,7 +58,8 @@ def main() -> None:
     print("=" * 50)
     print()
 
-    chart_svc = ChartService(symbol)
+    tracker   = TradeTracker()
+    chart_svc = ChartService(symbol, tracker)
     chart_svc.start()
 
     for raw in candle_lines:
@@ -72,11 +74,18 @@ def main() -> None:
             ts     = ts,
             end_ts = ts + timedelta(minutes=candle_min),
         )
+        sig_val = rec.get("signal", "HOLD")
+        sig_qty = rec.get("qty", 0)
+        if sig_val == "BUY" and sig_qty > 0:
+            tracker.set_net_qty(tracker.net_qty + sig_qty, rec["close"])
+        elif sig_val == "SELL" and sig_qty > 0:
+            tracker.set_net_qty(tracker.net_qty - sig_qty, rec["close"])
+
         event = IndicatorEvent(
             candle           = candle,
             values           = rec.get("indicators", {}),
-            signal           = Signal(rec.get("signal", "HOLD")),
-            qty              = rec.get("qty", 0),
+            signal           = Signal(sig_val),
+            qty              = sig_qty,
             cancel_order_ids = [],
         )
 

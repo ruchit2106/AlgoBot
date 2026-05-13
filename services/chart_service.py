@@ -25,13 +25,17 @@ class ChartService:
     JS setMarkers() directly so the time format matches the series exactly.
     """
 
-    def __init__(self, symbol: str) -> None:
+    def __init__(self, symbol: str, tracker=None) -> None:
         self._symbol   = symbol
+        self._tracker  = tracker
         self._chart: Chart | None = None
         self._lines:   dict[str, object] = {}
         self._queue:   queue.Queue[IndicatorEvent] = queue.Queue()
         self._candle_initialized = False
         self._markers: list[dict] = []
+        self._pos_box    = None
+        self._pnl_box    = None
+        self._trades_box = None
 
     def start(self) -> None:
         self._chart = Chart(toolbox=True)
@@ -46,6 +50,11 @@ class ChartService:
         )
         self._chart.watermark(self._symbol)
         self._chart.show(block=False)
+
+        self._pos_box    = self._chart.topbar.textbox('pos',    'FLAT')
+        self._pnl_box    = self._chart.topbar.textbox('pnl',    'P&L ₹0.00')
+        self._trades_box = self._chart.topbar.textbox('trades', 'Trades 0')
+
         log.info("ChartService: chart opened.")
 
     def update(self, event: IndicatorEvent) -> None:
@@ -139,6 +148,16 @@ class ChartService:
 
         if marker_added:
             self._set_markers()
+
+        if self._tracker is not None and self._pos_box is not None:
+            net   = self._tracker.net_qty
+            pos   = self._tracker.position.value
+            pnl   = self._tracker.net_pnl
+            count = self._tracker.trade_count
+            pos_text = pos if net == 0 else f"{pos} {abs(net)}"
+            self._pos_box.set(pos_text)
+            self._pnl_box.set(f"P&L ₹{pnl:+.2f}")
+            self._trades_box.set(f"Trades {count}")
 
     def _set_markers(self) -> None:
         self._chart.run_script(

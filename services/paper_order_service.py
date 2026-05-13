@@ -72,7 +72,7 @@ class PaperOrderService(AbstractOrderService):
             log.info(f"[PAPER] BUY {qty}x {self._symbol}  @{close:.2f}")
 
         if self._tracker:
-            self._tracker.set_net_qty(net + qty)
+            self._tracker.set_net_qty(net + qty, close)
 
     def place_sell(self, candle: Candle, qty: int) -> None:
         net   = self._tracker.net_qty if self._tracker else 0
@@ -107,7 +107,7 @@ class PaperOrderService(AbstractOrderService):
             log.info(f"[PAPER] SELL {qty}x {self._symbol}  @{close:.2f}")
 
         if self._tracker:
-            self._tracker.set_net_qty(net - qty)
+            self._tracker.set_net_qty(net - qty, close)
 
     def squareoff(self, candle: Candle) -> None:
         if self._tracker is None:

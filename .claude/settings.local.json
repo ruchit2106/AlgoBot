@@ -9,7 +9,8 @@
       "WebFetch(domain:github.com)",
       "Bash(pip freeze *)",
       "Bash(git rm *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "WebFetch(domain:www.tradingview.com)"
     ]
   }
 }

@@ -44,7 +44,10 @@ class TradeTracker:
 
     def __init__(self) -> None:
         self._outstanding: dict[str, OrderEntry] = {}
-        self._net_qty: int = 0
+        self._net_qty:     int   = 0
+        self._entry_price: float = 0.0
+        self._trade_count: int   = 0
+        self._net_pnl:     float = 0.0
         self._lock = threading.Lock()
 
     # ── Helpers ───────────────────────────────────────────────────────────────
@@ -79,10 +82,38 @@ class TradeTracker:
         with self._lock:
             return self._net_qty != 0
 
-    def set_net_qty(self, qty: int) -> None:
+    @property
+    def entry_price(self) -> float:
+        with self._lock:
+            return self._entry_price
+
+    @property
+    def trade_count(self) -> int:
+        with self._lock:
+            return self._trade_count
+
+    @property
+    def net_pnl(self) -> float:
+        with self._lock:
+            return self._net_pnl
+
+    def set_net_qty(self, qty: int, price: float = 0.0) -> None:
         """Direct setter for paper mode — bypasses outstanding."""
         with self._lock:
-            self._net_qty = qty
+            old_net = self._net_qty
+            delta   = qty - old_net
+
+            if delta > 0 and old_net < 0:
+                cover_qty          = min(delta, abs(old_net))
+                self._net_pnl     += (self._entry_price - price) * cover_qty
+                self._trade_count += 1
+            elif delta < 0 and old_net > 0:
+                close_qty          = min(abs(delta), old_net)
+                self._net_pnl     += (price - self._entry_price) * close_qty
+                self._trade_count += 1
+
+            self._net_qty     = qty
+            self._entry_price = price if qty != 0 else 0.0
             pos = self._position_label(qty)
         log.info(f"[TRACKER] net_qty={qty}  position={pos}")
 
@@ -100,15 +131,30 @@ class TradeTracker:
         log.info(f"[TRACKER] OUTSTANDING  {order_type.value}  order_id={order_id}  @{price:.2f}  qty={qty}")
 
     def confirm(self, order_id: str) -> None:
-        """Called on exchange COMPLETE — adjusts _net_qty by entry.qty."""
+        """Called on exchange COMPLETE — adjusts _net_qty and P&L tracking."""
         with self._lock:
             entry = self._outstanding.pop(order_id, None)
             if entry is None:
                 return
+
+            old_net    = self._net_qty
+            fill_price = entry.price
+            fill_qty   = entry.qty
+
             if entry.order_type == OrderType.BUY:
-                self._net_qty += entry.qty
+                self._net_qty += fill_qty
+                if old_net < 0:
+                    cover_qty          = min(fill_qty, abs(old_net))
+                    self._net_pnl     += (self._entry_price - fill_price) * cover_qty
+                    self._trade_count += 1
             elif entry.order_type == OrderType.SELL:
-                self._net_qty -= entry.qty
+                self._net_qty -= fill_qty
+                if old_net > 0:
+                    close_qty          = min(fill_qty, old_net)
+                    self._net_pnl     += (fill_price - self._entry_price) * close_qty
+                    self._trade_count += 1
+
+            self._entry_price = fill_price if self._net_qty != 0 else 0.0
             net_after = self._net_qty
 
         sign = "+" if entry.order_type == OrderType.BUY else "-"

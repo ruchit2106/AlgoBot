@@ -100,7 +100,7 @@ class BacktestEngine:
         paper_svc = PaperOrderService(self._symbol, self._strategy.name, self._candle_minutes)
         paper_svc.set_tracker(tracker)
         self._strategy.set_tracker(tracker)
-        chart_svc = ChartService(self._symbol)
+        chart_svc = ChartService(self._symbol, tracker)
 
         strategy_worker = StrategyWorker(bus, self._strategy)
         event_worker    = EventWorker(bus.subscribe_indicators(), paper_svc, chart_svc)

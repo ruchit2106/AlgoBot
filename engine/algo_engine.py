@@ -52,7 +52,7 @@ class AlgoEngine:
         order_svc.set_tracker(tracker)
         strategy.set_tracker(tracker)
 
-        self._chart_svc  = ChartService(symbol)
+        self._chart_svc  = ChartService(symbol, tracker)
         self._logger_svc = LoggerService(
             cfg.session_log_path("Live"),
             metadata={
