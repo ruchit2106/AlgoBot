@@ -79,6 +79,7 @@ class AlgoEngine:
         try:
             while self._strategy_worker.is_alive():
                 self._chart_svc.process_pending()
+                self._chart_svc.refresh_stats()
                 time.sleep(0.05)
         except KeyboardInterrupt:
             log.info("AlgoEngine: interrupt received — shutting down.")

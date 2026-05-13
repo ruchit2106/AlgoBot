@@ -150,22 +150,25 @@ class ChartService:
         if marker_added:
             self._set_markers()
 
-        if self._tracker is not None:
-            net      = self._tracker.net_qty
-            pos      = self._tracker.position.value
-            pnl      = self._tracker.net_pnl
-            count    = self._tracker.trade_count
-            pos_text   = pos if net == 0 else f"{pos} {abs(net)}"
-            entry_text = f"Entry ₹{self._tracker.entry_price:.2f}" if net != 0 else "Entry —"
-            text       = f"{pos_text}      {entry_text}      P&L ₹{pnl:+.2f}      Trades {count}"
-            self._chart.run_script(
-                f"var d=document.getElementById('chart-stats-overlay');"
-                f"if(d)d.innerText='{text}';"
-            )
-
     def _set_markers(self) -> None:
         self._chart.run_script(
             f'{self._chart.id}.series.setMarkers({json.dumps(self._markers)})'
+        )
+
+    def refresh_stats(self) -> None:
+        """Refresh the stats overlay from current tracker state. Call from main thread every ~50ms."""
+        if self._chart is None or self._tracker is None:
+            return
+        net        = self._tracker.net_qty
+        pos        = self._tracker.position.value
+        pnl        = self._tracker.net_pnl
+        count      = self._tracker.trade_count
+        pos_text   = pos if net == 0 else f"{pos} {abs(net)}"
+        entry_text = f"Entry ₹{self._tracker.entry_price:.2f}" if net != 0 else "Entry —"
+        text       = f"{pos_text}      {entry_text}      P&L ₹{pnl:+.2f}      Trades {count}"
+        self._chart.run_script(
+            f"var d=document.getElementById('chart-stats-overlay');"
+            f"if(d)d.innerText='{text}';"
         )
 
     def stop(self) -> None:

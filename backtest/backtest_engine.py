@@ -114,6 +114,7 @@ class BacktestEngine:
         # Main thread drives chart drawing while workers replay candles
         while strategy_worker.is_alive() or event_worker.is_alive():
             chart_svc.process_pending()
+            chart_svc.refresh_stats()
             time.sleep(0.05)
         chart_svc.process_pending()  # drain any remainder
 

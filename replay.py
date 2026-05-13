@@ -99,6 +99,7 @@ def main() -> None:
     try:
         while True:
             chart_svc.process_pending()
+            chart_svc.refresh_stats()
             time.sleep(0.05)
     except KeyboardInterrupt:
         chart_svc.stop()
