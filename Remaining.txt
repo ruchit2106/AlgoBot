@@ -2,6 +2,6 @@
 2) Currently square off works fine for 3:15 PM uptill 30 min candle NOT WORKING WITH 1 hour and more
 
 3) Live Dashboard (Live tick change) (Done)
-4) Buy/Sell order even after 15:15 ?
-5) Random buggy orders after 15:30 where market stops
-6) Cancel Order Race Condition
+4) Buy/Sell order even after 15:15 ? (Done Prolly)
+5) Random buggy orders after 15:30 where market stops (Done Prolly)
+6) Cancel Order Race Condition (Claude Proposed to HOLD SIGNAL IF PENDING NOT EMPTY, WE SKIPPED CURRENTLY)
