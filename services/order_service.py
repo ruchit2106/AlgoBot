@@ -35,9 +35,9 @@ class OrderService(AbstractOrderService):
                 product          = self._cfg.PRODUCT,
                 price            = price,
             )
-            log.info(f"BUY {qty}x {self._symbol}  @{price:.2f}  order_id={order_id}")
             if self._tracker:
                 self._tracker.add(str(order_id), OrderType.BUY, price, candle.ts, qty)
+            log.info(f"BUY {qty}x {self._symbol}  @{price:.2f}  order_id={order_id}")
         except Exception as e:
             log.error(f"BUY failed: {e}")
 
@@ -54,9 +54,9 @@ class OrderService(AbstractOrderService):
                 product          = self._cfg.PRODUCT,
                 price            = price,
             )
-            log.info(f"SELL {qty}x {self._symbol}  @{price:.2f}  order_id={order_id}")
             if self._tracker:
                 self._tracker.add(str(order_id), OrderType.SELL, price, candle.ts, qty)
+            log.info(f"SELL {qty}x {self._symbol}  @{price:.2f}  order_id={order_id}")
         except Exception as e:
             log.error(f"SELL failed: {e}")
 
