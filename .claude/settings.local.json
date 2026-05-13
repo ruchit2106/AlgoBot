@@ -10,7 +10,12 @@
       "Bash(pip freeze *)",
       "Bash(git rm *)",
       "Bash(git commit *)",
-      "WebFetch(domain:www.tradingview.com)"
+      "WebFetch(domain:www.tradingview.com)",
+      "WebFetch(domain:zerodha.com)",
+      "WebFetch(domain:streak.tech)",
+      "WebFetch(domain:streak.readme.io)",
+      "WebFetch(domain:tradingqna.com)",
+      "WebFetch(domain:support.streak.com)"
     ]
   }
 }

@@ -51,9 +51,12 @@ class ChartService:
         self._chart.watermark(self._symbol)
         self._chart.show(block=False)
 
-        self._pos_box    = self._chart.topbar.textbox('pos',    'FLAT')
-        self._pnl_box    = self._chart.topbar.textbox('pnl',    'P&L ₹0.00')
-        self._trades_box = self._chart.topbar.textbox('trades', 'Trades 0')
+        try:
+            self._pos_box    = self._chart.topbar.textbox('pos',    'FLAT')
+            self._pnl_box    = self._chart.topbar.textbox('pnl',    'P&L ₹0.00')
+            self._trades_box = self._chart.topbar.textbox('trades', 'Trades 0')
+        except Exception as e:
+            log.warning(f"ChartService: topbar not available — {e}")
 
         log.info("ChartService: chart opened.")
 
