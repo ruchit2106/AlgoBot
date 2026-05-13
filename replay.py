@@ -91,6 +91,7 @@ def main() -> None:
 
         chart_svc.update(event)
         chart_svc.process_pending()
+        chart_svc.refresh_stats()
 
         if speed > 0:
             time.sleep(speed)

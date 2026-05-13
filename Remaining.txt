@@ -1,7 +1,7 @@
 1) Wrong Candle formation after 15 min
-2) Currently short selling works fine for 3:15 PM uptill 30 min candle NOT WORKING WITH 1 hour and more
+2) Currently square off works fine for 3:15 PM uptill 30 min candle NOT WORKING WITH 1 hour and more
 
-3) Live Dashboard (Live tick change)
+3) Live Dashboard (Live tick change) (Done)
 4) Buy/Sell order even after 15:15 ?
 5) Random buggy orders after 15:30 where market stops
 6) Cancel Order Race Condition

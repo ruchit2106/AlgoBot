@@ -6,6 +6,7 @@ from datetime import datetime
 from kiteconnect import KiteConnect, KiteTicker
 
 from bus.event_bus import EventBus
+from config.config import Config
 from engine.candle_builder import CandleBuilder
 from entities.events import CandleEvent
 from services.order_service import OrderService
@@ -40,6 +41,8 @@ class DataWorker:
         self._order_svc = order_svc
         self._builder   = CandleBuilder(candle_seconds)
 
+        self._session_ended = False
+
         self._kws = KiteTicker(cfg.API_KEY, kite.access_token)
         self._kws.on_connect      = self._on_connect
         self._kws.on_ticks        = self._on_ticks
@@ -61,13 +64,23 @@ class DataWorker:
         log.info(f"DataWorker: subscribed {self._symbol}  token={self._token}")
 
     def _on_ticks(self, ws, ticks: list) -> None:
+        if self._session_ended:
+            return
+
         for tick in ticks:
             if tick["instrument_token"] != self._token:
                 continue
-            ltp      = tick["last_price"]
+            ltp       = tick["last_price"]
             tick_time = tick.get("exchange_timestamp")
             if not isinstance(tick_time, datetime) or tick_time.year == 1970:
                 tick_time = datetime.now()
+
+            if tick_time.time() > Config.MARKET_CLOSE_TIME:
+                log.info("DataWorker: market closed at 15:30 — ending session.")
+                self._session_ended = True
+                self._bus.stop()
+                return
+
             candle = self._builder.on_tick(ltp, tick_time)
             if candle is not None:
                 self._bus.put_candle(CandleEvent(candle))

@@ -81,8 +81,14 @@ class AlgoEngine:
                 self._chart_svc.process_pending()
                 self._chart_svc.refresh_stats()
                 time.sleep(0.05)
+            log.info("AlgoEngine: session ended. Chart is open — press Ctrl+C to exit.")
+            while True:
+                self._chart_svc.process_pending()
+                self._chart_svc.refresh_stats()
+                time.sleep(0.05)
         except KeyboardInterrupt:
-            log.info("AlgoEngine: interrupt received — shutting down.")
+            pass
+        finally:
             self.stop()
 
     def stop(self) -> None:
