@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(del *)",
+      "Bash(Get-ChildItem -Path \"D:\\\\Zerodha\\\\AlgoBot\" -Directory)",
+      "Bash(Select-Object Name)",
+      "WebFetch(domain:kite.trade)",
+      "WebFetch(domain:github.com)"
+    ]
+  }
+}

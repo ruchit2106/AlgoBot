@@ -1,0 +1,151 @@
+from __future__ import annotations
+import json
+import logging
+import queue
+
+import pandas as pd
+from lightweight_charts import Chart
+
+from entities.events import IndicatorEvent
+from entities.enums.signal import Signal
+
+log = logging.getLogger(__name__)
+
+
+class ChartService:
+    """
+    Owns the lightweight-charts Chart instance.
+
+    Thread-safety: update() is called from worker threads — it only enqueues.
+    All actual chart drawing happens in process_pending(), which MUST be called
+    from the main thread (lightweight-charts requirement).
+
+    Time: 'YYYY-MM-DD HH:MM:SS' strings throughout — avoids int-nanosecond
+    and timezone ambiguity. Markers bypass the Python wrapper and call
+    JS setMarkers() directly so the time format matches the series exactly.
+    """
+
+    def __init__(self, symbol: str) -> None:
+        self._symbol   = symbol
+        self._chart: Chart | None = None
+        self._lines:   dict[str, object] = {}
+        self._queue:   queue.Queue[IndicatorEvent] = queue.Queue()
+        self._candle_initialized = False
+        self._markers: list[dict] = []
+
+    def start(self) -> None:
+        self._chart = Chart(toolbox=True)
+        self._chart.layout(background_color="#131722")
+        self._chart.candle_style(
+            up_color          = "#26a69a",
+            down_color        = "#ef5350",
+            border_up_color   = "#26a69a",
+            border_down_color = "#ef5350",
+            wick_up_color     = "#26a69a",
+            wick_down_color   = "#ef5350",
+        )
+        self._chart.watermark(self._symbol)
+        self._chart.show(block=False)
+        log.info("ChartService: chart opened.")
+
+    def update(self, event: IndicatorEvent) -> None:
+        """Thread-safe: enqueue only. Call process_pending() from main thread to draw."""
+        self._queue.put(event)
+
+    def process_pending(self) -> None:
+        """Drain the queue and draw. Must be called from the main thread."""
+        while True:
+            try:
+                event = self._queue.get_nowait()
+                self._draw(event)
+            except queue.Empty:
+                break
+
+    def _draw(self, event: IndicatorEvent) -> None:
+        if self._chart is None:
+            return
+        try:
+            self._do_draw(event)
+        except Exception as e:
+            log.warning(f"ChartService: draw error (non-fatal): {e}")
+
+    def _do_draw(self, event: IndicatorEvent) -> None:
+        c  = event.candle
+        ts = c.ts.strftime("%Y-%m-%d %H:%M:%S")
+
+        # ── Candlestick ───────────────────────────────────────────────────────
+        bar = pd.Series({
+            "time":  ts,
+            "open":  c.open,
+            "high":  c.high,
+            "low":   c.low,
+            "close": c.close,
+        })
+
+        if not self._candle_initialized:
+            self._chart.set(bar.to_frame().T.reset_index(drop=True))
+            self._candle_initialized = True
+        else:
+            self._chart.update(bar)
+
+        # ── Indicator lines ───────────────────────────────────────────────────
+        for name, value in event.values.items():
+            if name not in self._lines:
+                line = self._chart.create_line(name=name, color="#f5a623", width=1)
+                self._lines[name] = line
+                line.set(pd.DataFrame({"time": [ts], name: [value]}))
+                log.info(f"ChartService: created line series '{name}'")
+            else:
+                self._lines[name].update(pd.Series({"time": ts, name: value}))
+
+        # ── BUY / SELL markers (direct JS) ───────────────────────────────────
+        # The library converts string times to Unix timestamps before sending to
+        # JS. setMarkers must use the same Unix int so JS can match candles.
+        unix_ts = int(pd.Timestamp(ts).timestamp())
+
+        marker_added = False
+
+        if event.cancel_order_ids:
+            self._markers.append({
+                "time":     unix_ts,
+                "position": "aboveBar",
+                "color":    "#9e9e9e",
+                "shape":    "circle",
+                "text":     f"CANCEL({len(event.cancel_order_ids)})",
+                "size":     1,
+            })
+            marker_added = True
+
+        if event.signal == Signal.BUY:
+            self._markers.append({
+                "time":     unix_ts,
+                "position": "belowBar",
+                "color":    "#26a69a",
+                "shape":    "arrowUp",
+                "text":     f"BUY {event.qty}@{c.close:.2f}",
+                "size":     2,
+            })
+            marker_added = True
+        elif event.signal == Signal.SELL:
+            self._markers.append({
+                "time":     unix_ts,
+                "position": "aboveBar",
+                "color":    "#ef5350",
+                "shape":    "arrowDown",
+                "text":     f"SELL {event.qty}@{c.close:.2f}",
+                "size":     2,
+            })
+            marker_added = True
+
+        if marker_added:
+            self._set_markers()
+
+    def _set_markers(self) -> None:
+        self._chart.run_script(
+            f'{self._chart.id}.series.setMarkers({json.dumps(self._markers)})'
+        )
+
+    def stop(self) -> None:
+        if self._chart:
+            self._chart.exit()
+        log.info("ChartService: chart closed.")
