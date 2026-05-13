@@ -43,7 +43,8 @@ class TradeTracker:
     """
 
     def __init__(self) -> None:
-        self._outstanding: dict[str, OrderEntry] = {}
+        self._outstanding:     dict[str, OrderEntry] = {}
+        self._missed_confirms: set[str]              = set()
         self._net_qty:     int   = 0
         self._entry_price: float = 0.0
         self._trade_count: int   = 0
@@ -119,45 +120,62 @@ class TradeTracker:
 
     # ── Outstanding orders ────────────────────────────────────────────────────
 
+    def _apply_fill(self, entry: OrderEntry) -> tuple[str, int]:
+        """Update net_qty / P&L / trade_count for a confirmed fill.
+        MUST be called with self._lock already held."""
+        old_net    = self._net_qty
+        fill_price = entry.price
+        fill_qty   = entry.qty
+
+        if entry.order_type == OrderType.BUY:
+            self._net_qty += fill_qty
+            if old_net < 0:
+                cover_qty          = min(fill_qty, abs(old_net))
+                self._net_pnl     += (self._entry_price - fill_price) * cover_qty
+                self._trade_count += 1
+        elif entry.order_type == OrderType.SELL:
+            self._net_qty -= fill_qty
+            if old_net > 0:
+                close_qty          = min(fill_qty, old_net)
+                self._net_pnl     += (fill_price - self._entry_price) * close_qty
+                self._trade_count += 1
+
+        self._entry_price = fill_price if self._net_qty != 0 else 0.0
+        sign = "+" if entry.order_type == OrderType.BUY else "-"
+        return sign, self._net_qty
+
     def add(self, order_id: str, order_type: OrderType, price: float, candle_ts: datetime, qty: int) -> None:
+        entry    = OrderEntry(order_id=order_id, order_type=order_type, price=price, candle_ts=candle_ts, qty=qty)
+        deferred = False
+        sign = net_after = None
         with self._lock:
-            self._outstanding[order_id] = OrderEntry(
-                order_id   = order_id,
-                order_type = order_type,
-                price      = price,
-                candle_ts  = candle_ts,
-                qty        = qty,
+            if order_id in self._missed_confirms:
+                # COMPLETE arrived before place_order() returned — apply fill now
+                self._missed_confirms.discard(order_id)
+                sign, net_after = self._apply_fill(entry)
+                deferred = True
+            else:
+                self._outstanding[order_id] = entry
+
+        if deferred:
+            log.info(
+                f"[TRACKER] DEFERRED CONFIRM  {sign}{qty}  order_id={order_id}"
+                f"  net_qty={net_after}  position={self._position_label(net_after)}"
             )
-        log.info(f"[TRACKER] OUTSTANDING  {order_type.value}  order_id={order_id}  @{price:.2f}  qty={qty}")
+        else:
+            log.info(f"[TRACKER] OUTSTANDING  {order_type.value}  order_id={order_id}  @{price:.2f}  qty={qty}")
 
     def confirm(self, order_id: str) -> None:
         """Called on exchange COMPLETE — adjusts _net_qty and P&L tracking."""
         with self._lock:
             entry = self._outstanding.pop(order_id, None)
             if entry is None:
+                # add() hasn't been called yet (HTTP response still in flight)
+                self._missed_confirms.add(order_id)
+                log.warning(f"[TRACKER] MISSED CONFIRM — order_id={order_id} deferred until add()")
                 return
+            sign, net_after = self._apply_fill(entry)
 
-            old_net    = self._net_qty
-            fill_price = entry.price
-            fill_qty   = entry.qty
-
-            if entry.order_type == OrderType.BUY:
-                self._net_qty += fill_qty
-                if old_net < 0:
-                    cover_qty          = min(fill_qty, abs(old_net))
-                    self._net_pnl     += (self._entry_price - fill_price) * cover_qty
-                    self._trade_count += 1
-            elif entry.order_type == OrderType.SELL:
-                self._net_qty -= fill_qty
-                if old_net > 0:
-                    close_qty          = min(fill_qty, old_net)
-                    self._net_pnl     += (fill_price - self._entry_price) * close_qty
-                    self._trade_count += 1
-
-            self._entry_price = fill_price if self._net_qty != 0 else 0.0
-            net_after = self._net_qty
-
-        sign = "+" if entry.order_type == OrderType.BUY else "-"
         log.info(
             f"[TRACKER] CONFIRM  {sign}{entry.qty}  order_id={order_id}"
             f"  net_qty={net_after}  position={self._position_label(net_after)}"
