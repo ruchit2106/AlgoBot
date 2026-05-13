@@ -6,7 +6,10 @@
       "Bash(Get-ChildItem -Path \"D:\\\\Zerodha\\\\AlgoBot\" -Directory)",
       "Bash(Select-Object Name)",
       "WebFetch(domain:kite.trade)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(pip freeze *)",
+      "Bash(git rm *)",
+      "Bash(git commit *)"
     ]
   }
 }

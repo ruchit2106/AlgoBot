@@ -1,0 +1,4 @@
+kiteconnect==5.2.0
+pandas==2.0.3
+lightweight-charts==2.1
+python-dotenv==1.0.0
