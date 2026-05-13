@@ -93,6 +93,8 @@ class OrderService(AbstractOrderService):
                 f"reason={order.get('status_message')}  order_id={order_id}"
             )
         elif status == "CANCELLED":
+            if self._tracker and order_id:
+                self._tracker.remove(str(order_id))
             log.info(f"[ORDER CANCELLED]  {symbol}  order_id={order_id}")
         else:
             log.debug(f"[ORDER UPDATE]  {symbol}  status={status}  order_id={order_id}")

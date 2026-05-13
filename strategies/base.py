@@ -33,7 +33,6 @@ class Strategy(ABC):
         if hasattr(self, "_tracker") and self._tracker is not None:
             for entry in self._tracker.pending():
                 cancel_ids.append(entry.order_id)
-                self._tracker.remove(entry.order_id)  # optimistic removal
 
         result = self._on_candle(candle)
 
