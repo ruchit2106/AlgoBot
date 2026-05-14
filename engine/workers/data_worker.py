@@ -75,6 +75,9 @@ class DataWorker:
             if not isinstance(tick_time, datetime) or tick_time.year == 1970:
                 tick_time = datetime.now()
 
+            if tick_time.time() < Config.MARKET_OPEN_TIME:
+                continue  # pre-market / weekend / holiday — drop silently
+
             if tick_time.time() > Config.MARKET_CLOSE_TIME:
                 log.info("DataWorker: market closed at 15:30 — ending session.")
                 self._session_ended = True

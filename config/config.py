@@ -16,7 +16,8 @@ class Config:
 
     # Squareoff: close all positions at or after this time (candle end_ts)
     SQUAREOFF_TIME:   time_of_day = time_of_day(15, 15)
-    # Market close: stop accepting ticks after this time
+    # Market hours: ignore ticks outside this window (pre-market, post-market, weekends, holidays)
+    MARKET_OPEN_TIME:  time_of_day = time_of_day(9, 15)
     MARKET_CLOSE_TIME: time_of_day = time_of_day(15, 30)
 
     # Backtest replay speed: seconds to wait between each candle (0 = instant)
