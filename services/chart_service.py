@@ -11,6 +11,21 @@ from entities.enums.signal import Signal
 
 log = logging.getLogger(__name__)
 
+# Named indicator colours — fallback cycles through the list by creation order
+_NAMED_COLORS: dict[str, str] = {
+    "+DI": "#26a69a",  # green
+    "-DI": "#ef5350",  # red
+    "ADX": "#ffffff",  # white (primary on dark chart)
+}
+_COLOR_CYCLE = ["#ffffff", "#26a69a", "#ef5350", "#f5a623"]
+
+
+def _indicator_color(name: str, index: int) -> str:
+    if name in _NAMED_COLORS:
+        return _NAMED_COLORS[name]
+    # Strip suffix e.g. "SMA(20)" → match on prefix if needed
+    return _COLOR_CYCLE[index % len(_COLOR_CYCLE)]
+
 
 class ChartService:
     """
@@ -101,10 +116,11 @@ class ChartService:
         # ── Indicator lines ───────────────────────────────────────────────────
         for name, value in event.values.items():
             if name not in self._lines:
-                line = self._chart.create_line(name=name, color="#f5a623", width=1)
+                color = _indicator_color(name, len(self._lines))
+                line  = self._chart.create_line(name=name, color=color, width=1)
                 self._lines[name] = line
                 line.set(pd.DataFrame({"time": [ts], name: [value]}))
-                log.info(f"ChartService: created line series '{name}'")
+                log.info(f"ChartService: created line series '{name}'  color={color}")
             else:
                 self._lines[name].update(pd.Series({"time": ts, name: value}))
 
