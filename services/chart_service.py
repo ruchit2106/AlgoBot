@@ -13,13 +13,14 @@ log = logging.getLogger(__name__)
 
 # Named indicator colours — fallback cycles through the list by creation order
 _NAMED_COLORS: dict[str, str] = {
-    "+DI": "#26a69a",  # green
-    "-DI": "#ef5350",  # red
-    "ADX": "#ffffff",  # white (primary on dark chart)
+    "+DI":    "#26a69a",  # green
+    "-DI":    "#ef5350",  # red
+    "ADX":    "#ffffff",  # white
+    "SMA_ADX": "#f5a623", # orange
 }
 _COLOR_CYCLE = ["#ffffff", "#26a69a", "#ef5350", "#f5a623"]
 
-_OSCILLATOR_INDICATORS: frozenset[str] = frozenset({"+DI", "-DI", "ADX"})
+_OSCILLATOR_INDICATORS: frozenset[str] = frozenset({"+DI", "-DI", "ADX", "SMA_ADX"})
 
 
 def _indicator_color(name: str, index: int) -> str:
