@@ -3,7 +3,7 @@ from datetime import datetime
 
 from strategies.registry import STRATEGIES
 
-_VALID_MINUTES = {1, 5, 15, 30}
+_VALID_MINUTES = {1, 3, 5, 15, 30}
 
 
 def pick_first_login() -> bool:

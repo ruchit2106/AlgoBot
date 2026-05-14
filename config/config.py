@@ -15,7 +15,7 @@ class Config:
     PRODUCT: str = "MIS"
 
     # Squareoff: close all positions at or after this time (candle end_ts)
-    SQUAREOFF_TIME:   time_of_day = time_of_day(15, 15)
+    SQUAREOFF_TIME:   time_of_day = time_of_day(15, 14)
     # Market hours: ignore ticks outside this window (pre-market, post-market, weekends, holidays)
     MARKET_OPEN_TIME:  time_of_day = time_of_day(9, 15)
     MARKET_CLOSE_TIME: time_of_day = time_of_day(15, 30)
