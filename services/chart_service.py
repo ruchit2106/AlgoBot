@@ -19,6 +19,8 @@ _NAMED_COLORS: dict[str, str] = {
 }
 _COLOR_CYCLE = ["#ffffff", "#26a69a", "#ef5350", "#f5a623"]
 
+_OSCILLATOR_INDICATORS: frozenset[str] = frozenset({"+DI", "-DI", "ADX"})
+
 
 def _indicator_color(name: str, index: int) -> str:
     if name in _NAMED_COLORS:
@@ -116,11 +118,12 @@ class ChartService:
         # ── Indicator lines ───────────────────────────────────────────────────
         for name, value in event.values.items():
             if name not in self._lines:
-                color = _indicator_color(name, len(self._lines))
-                line  = self._chart.create_line(name=name, color=color, width=1)
+                color    = _indicator_color(name, len(self._lines))
+                scale_id = "oscillator" if name in _OSCILLATOR_INDICATORS else None
+                line     = self._chart.create_line(name=name, color=color, width=1, price_scale_id=scale_id)
                 self._lines[name] = line
                 line.set(pd.DataFrame({"time": [ts], name: [value]}))
-                log.info(f"ChartService: created line series '{name}'  color={color}")
+                log.info(f"ChartService: created line '{name}'  color={color}  scale={'oscillator' if scale_id else 'main'}")
             else:
                 self._lines[name].update(pd.Series({"time": ts, name: value}))
 

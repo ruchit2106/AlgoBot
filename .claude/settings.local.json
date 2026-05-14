@@ -15,7 +15,9 @@
       "WebFetch(domain:streak.tech)",
       "WebFetch(domain:streak.readme.io)",
       "WebFetch(domain:tradingqna.com)",
-      "WebFetch(domain:support.streak.com)"
+      "WebFetch(domain:support.streak.com)",
+      "Bash(pip show *)",
+      "Bash(python -c \"import lightweight_charts; import inspect; src = inspect.getfile\\(lightweight_charts\\); print\\(src\\)\")"
     ]
   }
 }
