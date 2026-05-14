@@ -1,7 +1,17 @@
-1) Wrong Candle formation after 15 min
-2) Currently square off works fine for 3:15 PM uptill 30 min candle NOT WORKING WITH 1 hour and more
+-------BUGS/ISSUES THAT WE ARE AWARE OF AND ARE UNSOLVED---------------------------
+1) Cancel Order Race Condition OR 2 Buy Race Condition
 
-3) Live Dashboard (Live tick change) (Done)
-4) Buy/Sell order even after 15:15 ? (Done Prolly)
-5) Random buggy orders after 15:30 where market stops (Done Prolly)
-6) Cancel Order Race Condition (Claude Proposed to HOLD SIGNAL IF PENDING NOT EMPTY, WE SKIPPED CURRENTLY)
+Desc - Just before cancel fires, existing gets filled so now we have that signal as well
+as current signal order executed
+
+Notes - Low probability but HIGH IMPACT Bug
+
+Proposed Sol - (Claude Proposed to HOLD SIGNAL IF PENDING NOT EMPTY, WE SKIPPED That Sol as it seems wasting candle)
+
+2) Wrong Candle formation after 15 min
+
+
+3) Currently square off works fine for 3:15 PM uptill 30 min candle NOT WORKING WITH 1 hour and more
+
+
+

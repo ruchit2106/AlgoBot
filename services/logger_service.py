@@ -29,15 +29,16 @@ class LoggerService:
 
     def write(self, event: IndicatorEvent) -> None:
         record = {
-            "type":       "candle",
-            "ts":         event.candle.ts.isoformat(),
-            "open":       event.candle.open,
-            "high":       event.candle.high,
-            "low":        event.candle.low,
-            "close":      event.candle.close,
-            "signal":     event.signal.value,
-            "qty":        event.qty,
-            "indicators": event.values,
+            "type":         "candle",
+            "ts":           event.candle.ts.isoformat(),
+            "open":         event.candle.open,
+            "high":         event.candle.high,
+            "low":          event.candle.low,
+            "close":        event.candle.close,
+            "signal":       event.signal.value,
+            "qty":          event.qty,
+            "cancel_count": len(event.cancel_order_ids),
+            "indicators":   event.values,
         }
         self._file.write(json.dumps(record) + "\n")
         self._file.flush()

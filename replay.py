@@ -86,7 +86,7 @@ def main() -> None:
             values           = rec.get("indicators", {}),
             signal           = Signal(sig_val),
             qty              = sig_qty,
-            cancel_order_ids = [],
+            cancel_order_ids = ["x"] * rec.get("cancel_count", 0),
         )
 
         chart_svc.update(event)
