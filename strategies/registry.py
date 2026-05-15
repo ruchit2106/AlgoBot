@@ -13,6 +13,6 @@ STRATEGIES: dict[str, callable] = {
     "adx14-7":   lambda cfg, qty: ADXDICrossover(period=14, smoothing_period=7, qty=qty),
     "adx7-7":    lambda cfg, qty: ADXDICrossover(period=7,  smoothing_period=7,  qty=qty),
     "msma":    lambda cfg, qty: ModifiedSMACrossover(fast_period=5, slow_period=11, qty=qty),
-    "atr2-2":  lambda cfg, qty: ATRTrailingStop(period=2, multiplier=2.0, qty=qty),
+    "atr26-1":  lambda cfg, qty: ATRTrailingStop(period=26, multiplier=1.0, qty=qty),
     "dumbo":   lambda cfg, qty: Dumbo(qty=qty),
 }
