@@ -20,7 +20,9 @@
       "Bash(python -c \"import lightweight_charts; import inspect; src = inspect.getfile\\(lightweight_charts\\); print\\(src\\)\")",
       "WebFetch(domain:chartschool.stockcharts.com)",
       "WebFetch(domain:www.macroption.com)",
-      "WebFetch(domain:zenandtheartoftrading.com)"
+      "WebFetch(domain:zenandtheartoftrading.com)",
+      "Bash(mkdir -p \"C:/Users/Ruchit/.claude/projects/D--Zerodha-HFAlgoBot/memory\")",
+      "Bash(cp -r \"C:/Users/Ruchit/.claude/projects/D--Zerodha-AlgoBot/memory/.\" \"C:/Users/Ruchit/.claude/projects/D--Zerodha-HFAlgoBot/memory/\")"
     ]
   }
 }
