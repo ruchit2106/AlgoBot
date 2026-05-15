@@ -17,7 +17,10 @@
       "WebFetch(domain:tradingqna.com)",
       "WebFetch(domain:support.streak.com)",
       "Bash(pip show *)",
-      "Bash(python -c \"import lightweight_charts; import inspect; src = inspect.getfile\\(lightweight_charts\\); print\\(src\\)\")"
+      "Bash(python -c \"import lightweight_charts; import inspect; src = inspect.getfile\\(lightweight_charts\\); print\\(src\\)\")",
+      "WebFetch(domain:chartschool.stockcharts.com)",
+      "WebFetch(domain:www.macroption.com)",
+      "WebFetch(domain:zenandtheartoftrading.com)"
     ]
   }
 }

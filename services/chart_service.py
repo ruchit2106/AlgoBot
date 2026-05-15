@@ -21,12 +21,25 @@ _NAMED_COLORS: dict[str, str] = {
 _COLOR_CYCLE = ["#ffffff", "#26a69a", "#ef5350", "#f5a623"]
 
 _OSCILLATOR_INDICATORS: frozenset[str] = frozenset({"+DI", "-DI", "ADX", "SMA_ADX"})
+_OSCILLATOR_PREFIXES:   frozenset[str] = frozenset({"ATR("})
+
+# Prefix → color for any indicator whose name starts with the key
+_PREFIX_COLORS: dict[str, str] = {
+    "ATR(":      "#ffffff",  # white  — oscillator scale
+    "ATR_STOP(": "#ffeb3b",  # yellow — price chart overlay
+}
+
+
+def _is_oscillator(name: str) -> bool:
+    return name in _OSCILLATOR_INDICATORS or any(name.startswith(p) for p in _OSCILLATOR_PREFIXES)
 
 
 def _indicator_color(name: str, index: int) -> str:
     if name in _NAMED_COLORS:
         return _NAMED_COLORS[name]
-    # Strip suffix e.g. "SMA(20)" → match on prefix if needed
+    for prefix, color in _PREFIX_COLORS.items():
+        if name.startswith(prefix):
+            return color
     return _COLOR_CYCLE[index % len(_COLOR_CYCLE)]
 
 
@@ -120,7 +133,7 @@ class ChartService:
         for name, value in event.values.items():
             if name not in self._lines:
                 color    = _indicator_color(name, len(self._lines))
-                scale_id = "oscillator" if name in _OSCILLATOR_INDICATORS else None
+                scale_id = "oscillator" if _is_oscillator(name) else None
                 line     = self._chart.create_line(name=name, color=color, width=1, price_scale_id=scale_id)
                 self._lines[name] = line
                 line.set(pd.DataFrame({"time": [ts], name: [value]}))
