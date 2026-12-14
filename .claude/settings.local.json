@@ -3,7 +3,7 @@
     "allow": [
       "WebSearch",
       "Bash(del *)",
-      "Bash(Get-ChildItem -Path \"D:\\\\Zerodha\\\\AlgoBot\" -Directory)",
+      "Bash(Get-ChildItem -Path \"D:\\\\Projects\\\\TradingBots\\\\AlgoBot\" -Directory)",
       "Bash(Select-Object Name)",
       "WebFetch(domain:kite.trade)",
       "WebFetch(domain:github.com)",
@@ -21,8 +21,8 @@
       "WebFetch(domain:chartschool.stockcharts.com)",
       "WebFetch(domain:www.macroption.com)",
       "WebFetch(domain:zenandtheartoftrading.com)",
-      "Bash(mkdir -p \"C:/Users/Ruchit/.claude/projects/D--Zerodha-HFAlgoBot/memory\")",
-      "Bash(cp -r \"C:/Users/Ruchit/.claude/projects/D--Zerodha-AlgoBot/memory/.\" \"C:/Users/Ruchit/.claude/projects/D--Zerodha-HFAlgoBot/memory/\")"
+      "Bash(mkdir -p \"C:/Users/Ruchit/.claude/projects/D--Projects-TradingBots-AlgoBot/memory\")",
+      "Bash(cp -r \"C:/Users/Ruchit/.claude/projects/D--Projects-TradingBots-AlgoBot/memory/.\" \"C:/Users/Ruchit/.claude/projects/D--Projects-TradingBots-AlgoBot/memory/\")"
     ]
   }
 }
